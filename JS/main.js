@@ -139,7 +139,7 @@ let secArr = [];
   dataa = data.gallery;
   display(finalDataHome);
   displayGallery(dataa);
-  pagGallery(dataa);
+  pagGallery(0);
 
 })();
 
@@ -163,7 +163,9 @@ function display(product) {
     </div>
   `;
   }
-  document.getElementById("row").innerHTML = sum;
+  const row = document.getElementById("row");
+  if (!row) return;
+  row.innerHTML = sum;
 }
 function product(product) {
   localStorage.setItem("item", JSON.stringify(secArr[product]));
@@ -172,14 +174,36 @@ function product(product) {
 //gallery sec
 function displayGallery(galleryProduct) {
   for (let i = 0; i < 5; i++) {
-    document.getElementById(`img-${i}`).src = galleryProduct[i].img;
-    document.getElementById(`ti-${i}`).innerHTML = galleryProduct[i].title;
+    const img = document.getElementById(`img-${i}`);
+    const ti = document.getElementById(`ti-${i}`);
+    if (!galleryProduct[i]) continue;
+    if (img) img.src = galleryProduct[i].img;
+    if (ti) ti.innerHTML = galleryProduct[i].title;
   }
+}
+
+// Paginate the gallery: 5 cards per page, tabs pick the page.
+function pagGallery(index) {
+  if (!dataa || !dataa.length) return;
+  const perPage = 5;
+  const pages = Math.max(1, Math.ceil(dataa.length / perPage));
+  const page = ((Number(index) || 0) % pages + pages) % pages;
+  const slice = dataa.slice(page * perPage, page * perPage + perPage);
+  for (let i = 0; i < perPage; i++) {
+    const img = document.getElementById(`img-${i}`);
+    const ti = document.getElementById(`ti-${i}`);
+    if (!slice[i]) continue;
+    if (img) img.src = slice[i].img;
+    if (ti) ti.innerHTML = slice[i].title;
+  }
+  document.querySelectorAll(".tabLinks").forEach((el, i) => {
+    el.classList.toggle("active", i === page);
+  });
 }
 
 // Pricing Cards
 let up = document.getElementById("cardPriceCenter");
-up.addEventListener("mouseover", function () {
+if (up) up.addEventListener("mouseover", function () {
   up.style.top = "50px";
 });
 up.addEventListener("mouseout", function () {
@@ -187,7 +211,7 @@ up.addEventListener("mouseout", function () {
 });
 
 let downOne = document.getElementById("cardPriceCenterOne");
-downOne.addEventListener("mouseover", function () {
+if (downOne) downOne.addEventListener("mouseover", function () {
   downOne.style.top = "50px";
 });
 downOne.addEventListener("mouseout", function () {
@@ -195,7 +219,7 @@ downOne.addEventListener("mouseout", function () {
 });
 
 let downTwo = document.getElementById("cardPriceCenterTwo");
-downTwo.addEventListener("mouseover", function () {
+if (downTwo) downTwo.addEventListener("mouseover", function () {
   downTwo.style.top = "50px";
 });
 downTwo.addEventListener("mouseout", function () {
@@ -206,10 +230,10 @@ downTwo.addEventListener("mouseout", function () {
 let hide = document.getElementById("videoPopupCon");
 let openn = document.getElementById("open");
 let closee = document.getElementById("close");
-openn.addEventListener("click", function () {
+if (openn) openn.addEventListener("click", function () {
   hide.style.display = "block";
 });
 
-closee.addEventListener("click", function () {
+if (closee) closee.addEventListener("click", function () {
   hide.style.display = "none";
 });
